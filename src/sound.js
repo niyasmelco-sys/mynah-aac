@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { getKid, getMedia } from './store.js'
+import { arrange, voiceKey } from './logic.js'
 
 const native = Capacitor.isNativePlatform()
 const synth = !native && typeof speechSynthesis !== 'undefined' ? speechSynthesis : null
@@ -21,6 +22,19 @@ export function hush() {
   tell(false)
 }
 
+const LOCALE = { en: 'en-US', ta: 'ta-IN' }
+const isTamil = v => /^ta\b/i.test(v.lang)
+function pickVoice() {
+  const s = getKid().set
+  if (s.lang !== 'ta') return voices.findIndex(v => v.voiceURI === s.voice)
+  const i = voices.findIndex(v => v.voiceURI === s.voiceTa)
+  return i >= 0 ? i : voices.findIndex(isTamil)
+}
+export async function hasTamilVoice() {
+  if (native) try { if ((await TextToSpeech.isLanguageSupported({ lang: 'ta-IN' })).supported) return true } catch { /* ask the list instead */ }
+  return (await loadVoices()).some(isTamil)
+}
+
 // Every public call below first hushes whatever is playing and takes a ticket;
 // a job stops as soon as its ticket is no longer the newest.
 const job = async work => { hush(); const me = run; tell(true); await work(() => me === run); if (me === run) tell(false) }
@@ -28,17 +42,17 @@ const job = async work => { hush(); const me = run; tell(true); await work(() =>
 // Android's WebView has no speechSynthesis, so the installed apps speak
 // through the phone's own voice engine.
 async function tts(text, slow, live) {
-  const { voice, rate, pitch } = getKid().set, r = slow ? Math.max(0.4, rate * 0.6) : rate
+  const { lang, rate, pitch } = getKid().set, r = slow ? Math.max(0.4, rate * 0.6) : rate
   try {
     if (native) {
       if (!voices.length) await loadVoices()
       if (!live()) return
-      const i = voices.findIndex(v => v.voiceURI === voice)
-      await TextToSpeech.speak({ text, rate: r, pitch, volume: 1, category: 'playback', lang: voices[i]?.lang || 'en-US', ...(i >= 0 && { voice: i }) })
+      const i = pickVoice()
+      await TextToSpeech.speak({ text, rate: r, pitch, volume: 1, category: 'playback', lang: voices[i]?.lang || LOCALE[lang], ...(i >= 0 && { voice: i }) })
     } else if (synth) {
       await new Promise(done => {
-        const u = new SpeechSynthesisUtterance(text), v = voices.find(x => x.voiceURI === voice)
-        if (v) { u.voice = v; u.lang = v.lang } else u.lang = 'en-US'
+        const u = new SpeechSynthesisUtterance(text), v = voices[pickVoice()]
+        if (v) { u.voice = v; u.lang = v.lang } else u.lang = LOCALE[lang]
         u.rate = r; u.pitch = pitch
         // some browsers never fire "end": do not leave the app waiting
         const t = setTimeout(done, 1500 + text.length * 160 / r)
@@ -59,8 +73,9 @@ export const playClip = src => job(() => clip(src))
 export async function playMedia(id) { const src = await getMedia(id); if (src) await playClip(src); return !!src }
 
 // A word uses a familiar recorded voice when a grown-up has made one.
-const recording = w => getKid().voices[w.id] || w.aud
+const recording = w => getKid().voices[voiceKey(getKid(), w.id)] || w.aud
 export const saySentence = (words, { slow = false } = {}) => job(async live => {
+  words = arrange(words, getKid().set.lang)
   let group = []
   const talk = async () => { if (group.length && live()) { const t = group.join(' '); group = []; await tts(t, slow, live) } }
   for (const w of words) {

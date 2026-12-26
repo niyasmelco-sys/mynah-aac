@@ -44,3 +44,25 @@ test('spreadsheet cells cannot run as formulas', () => {
   const k = L.newKid(); k.goals = [{ id: 'g', text: '=1+1, "x"', trials: [{ d: '2026-01-01', r: 'own' }, { d: '2026-01-01', r: 'not' }] }]
   assert.match(L.toCSV(k), /"'=1\+1, ""x""",2026-01-01,,1,0,2/)
 })
+test('Tamil covers every word, folder and sentence of the interface', async () => {
+  const { TA, TA_FOLDERS, UI_TA, SOUNDS_TA, SENTENCES_TA } = await import('../src/ta.js'), { readFileSync, readdirSync } = await import('node:fs')
+  assert.deepEqual(Object.keys(WORDS).filter(id => !/[\u0B80-\u0BFF]/.test(TA[id]?.label || '')), [])
+  assert.deepEqual(Object.keys(TA).filter(id => !WORDS[id]), [])
+  assert.deepEqual(FOLDERS.filter(f => !TA_FOLDERS[f.id]).map(f => f.id), [])
+  const used = readdirSync('src').filter(f => /jsx?$/.test(f) && f !== 'lang.js').flatMap(f => [...readFileSync('src/' + f, 'utf8').matchAll(/\btr\('([^']+)'/g)].map(m => m[1]))
+  assert.deepEqual([...new Set(used)].filter(k => !UI_TA[k]), [])
+  for (const [k, v] of Object.entries(UI_TA)) assert.deepEqual((v.match(/\{\w+\}/g) || []).sort(), (k.match(/\{\w+\}/g) || []).sort(), k)
+  const sign = { 'அ': 'அ', 'ஆ': 'ஆ', 'இ': 'இ', 'உ': 'உ', 'ஒ': 'ஒ' }
+  for (const s of SOUNDS_TA) for (const w of s.words) assert.ok(TA[w].label.includes(sign[s.letter] || s.letter), `${s.letter} is not in ${TA[w].label}`)
+  for (const x of SENTENCES_TA.flat()) assert.ok(WORDS[x] || FOLDERS.some(f => f.id === x), x)
+})
+test('Tamil sentences use Tamil grammar', () => {
+  const k = L.newKid(); k.set.lang = 'ta'
+  const say = (...ids) => L.arrange(ids.map(i => L.findWord(k, i)), 'ta').map(w => w.label).join(' ')
+  assert.equal(say('i', 'want', 'apple'), 'எனக்கு ஆப்பிள் வேண்டும்')
+  assert.equal(say('i', 'want', 'eat'), 'எனக்கு சாப்பிட வேண்டும்')
+  assert.equal(say('i', 'happy'), 'எனக்கு மகிழ்ச்சி'); assert.equal(say('i', 'come'), 'நான் வா')
+  assert.equal(L.arrange([{ label: 'I' }, { label: 'want' }], 'en').length, 2)
+  assert.ok(L.folderWords(k, 'family').some(w => w.id === 'chithi')); k.set.lang = 'en'; assert.ok(!L.folderWords(k, 'family').some(w => w.id === 'chithi'))
+  assert.notEqual(L.voiceKey(k, 'mum'), L.voiceKey({ set: { lang: 'ta' } }, 'mum'))
+})

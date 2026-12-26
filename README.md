@@ -7,7 +7,7 @@ A picture talker (AAC) and word-learning app for children who speak little or no
 - **Plan**: First and Then, a day schedule, a visual timer
 - **Grown-ups** (behind a question): own words with photos and recorded voices, goals and tallies, progress, several children, touch and sensory settings, backup
 
-Everything works offline and stays on the device.
+Everything works offline and stays on the device. Each child can use **English or Tamil**.
 
 ## Run it
 
@@ -16,6 +16,7 @@ npm install        # needs Node 24 or newer
 npm run dev        # open the address it prints
 npm test           # logic tests
 npm run build && npm run test:ui   # drives the app in a browser (needs Playwright)
+node test/ta.mjs   # walks every screen in Tamil
 npm run sync       # build and copy into the Android and iOS projects
 ```
 
@@ -24,6 +25,7 @@ npm run sync       # build and copy into the Android and iOS projects
 | File | What it holds |
 |---|---|
 | `src/vocab.js` | Every word, folder, sentence and speech sound. After adding a symbol run `npm run icons` |
+| `src/ta.js` | Tamil words, screens, speech sounds and sentence grammar |
 | `src/art.js` | Hand-drawn animated symbols (in, out, more, finished...) |
 | `src/sound.js` | Speech, recording and chimes |
 | `src/store.js`, `src/logic.js` | Saving on the device; tested rules |
@@ -31,4 +33,4 @@ npm run sync       # build and copy into the Android and iOS projects
 | `scripts/make-images.mjs` | App icon, splash and store pictures |
 | `docs/STORES.md` | Step-by-step publishing guide with listing text and form answers |
 
-Fluent Emoji © Microsoft (MIT). Lexend (SIL OFL 1.1).
+Fluent Emoji © Microsoft (MIT). Lexend and Noto Sans Tamil (SIL OFL 1.1).

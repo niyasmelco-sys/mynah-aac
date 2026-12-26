@@ -1,5 +1,6 @@
 // Pure functions, kept apart from the interface so they can be tested.
 import { FOLDERS, WORDS, LEVELS } from './vocab.js'
+import { TA, TA_ICONS, TA_FOLDERS, inflectTa, arrangeTa } from './ta.js'
 
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
@@ -10,7 +11,7 @@ export const newKid = (name = '') => ({
   id: uid(), name, avatar: 'lion',
   custom: [], hidden: [], voices: {},
   set: {
-    level: 2, cols: 0, tone: '', voice: '', rate: 0.85, pitch: 1.1, speakTap: true, goHome: false, clearAfter: false,
+    level: 2, cols: 0, tone: '', lang: 'en', both: false, voiceTa: '', voice: '', rate: 0.85, pitch: 1.1, speakTap: true, goHome: false, clearAfter: false,
     hold: 0, repeat: 300, motion: 'full', chimes: true, choices: 2, look: 'light', labels: 'both',
   },
   stats: { words: {}, days: {}, acts: {} },
@@ -32,18 +33,27 @@ export function migrate(s) {
   return { ...newState(), ...s, kids, active: kids.some(k => k.id === s.active) ? s.active : kids[0].id }
 }
 
-export const findWord = (kid, id) => kid.custom.find(w => w.id === id) || WORDS[id]
+// A built-in word in the child's language. Cached, so the same word is always the same object.
+const made = {}
+export function loc(w, lang) {
+  if (!w || lang !== 'ta' || w.custom || !TA[w.id]) return w
+  return made[w.id] ||= { ...w, label: TA[w.id].label, en: w.label, snd: TA[w.id].snd, icon: TA_ICONS[w.id] || w.icon }
+}
+export const folders = kid => kid.set.lang === 'ta' ? FOLDERS.map(f => ({ ...f, name: TA_FOLDERS[f.id], icon: TA_ICONS[f.id] || f.icon })) : FOLDERS
+export const inflect = (words, lang) => (lang === 'ta' ? inflectTa(words) : words)
+export const arrange = (words, lang) => (lang === 'ta' ? arrangeTa(words) : words)
+// A recording belongs to one language, so an English clip never plays for a Tamil word.
+export const voiceKey = (kid, id) => (kid.set.lang === 'ta' ? 'ta_' : '') + id
+export const findWord = (kid, id) => kid.custom.find(w => w.id === id) || loc(WORDS[id], kid.set.lang)
 
 // Hidden words leave an empty slot (null) so that nothing else moves.
 export function folderWords(kid, folderId) {
   const f = FOLDERS.find(x => x.id === folderId)
   let list = f ? f.words : []
   if (folderId === 'core') list = list.slice(0, LEVELS[kid.set.level])
-  const slots = list.map(w => (kid.hidden.includes(w.id) ? null : w))
+  const slots = list.filter(w => !w.only || w.only === kid.set.lang).map(w => (kid.hidden.includes(w.id) ? null : loc(w, kid.set.lang)))
   return [...slots, ...kid.custom.filter(w => w.folder === folderId)]
 }
-
-export const sentenceText = s => s.map(w => (w.say || w.label).trim()).join(' ')
 
 export const shuffle = (a, rnd = Math.random) => {
   const r = [...a]

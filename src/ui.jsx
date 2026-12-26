@@ -4,6 +4,7 @@ import { ART } from './art.js'
 import { useKid, useMedia } from './store.js'
 import { onTalking } from './sound.js'
 import { gateQuestion } from './logic.js'
+import { tr } from './lang.js'
 
 const SKIN = { '': '#ffc83d', light: '#f7dece', 'medium-light': '#f3d2a2', medium: '#d5ab88', 'medium-dark': '#af7e57', dark: '#7c533e' }
 
@@ -30,9 +31,12 @@ export function Scene({ w, on = true }) {
 
 // Tap handling shared by every word tile: optional hold time, and a guard
 // against accidental repeats for children with motor difficulties.
+// Width of the widest word, in ems: long Tamil words get smaller type instead of breaking.
+const wide = {}, pen = document.createElement('canvas').getContext('2d')
+const widest = t => wide[t] ||= (pen.font = "650 100px 'Lexend Variable','Noto Sans Tamil Variable',sans-serif", Math.max(3, ...t.split(' ').map(x => pen.measureText(x).width / 100)).toFixed(2))
 let lastTap = { id: '', t: 0 }
 export function Tile({ w, onPick, big, className = '', ...rest }) {
-  const { hold, repeat, labels } = useKid().set, t = useRef(), held = useRef(false), [press, setPress] = useState(false)
+  const { hold, repeat, labels, both } = useKid().set, t = useRef(), held = useRef(false), [press, setPress] = useState(false)
   useEffect(() => () => clearTimeout(t.current), [])
   const pick = () => {
     const now = Date.now()
@@ -40,12 +44,12 @@ export function Tile({ w, onPick, big, className = '', ...rest }) {
     lastTap = { id: w.id, t: now }; onPick(w)
   }
   const stop = () => { clearTimeout(t.current); setPress(false) }
-  return <button className={`tile k-${w.kind} ${press ? 'press' : ''} ${className}`} style={{ '--hold': hold + 'ms' }} data-word={w.id}
+  return <button className={`tile k-${w.kind} ${press ? 'press' : ''} ${className}`} style={{ '--hold': hold + 'ms', '--len': widest(w.label) }} data-word={w.id}
     onPointerDown={() => { held.current = false; if (hold) { setPress(true); t.current = setTimeout(() => { held.current = true; setPress(false); pick() }, hold) } }}
     onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e => e.preventDefault()}
     onClick={e => { if (!hold || e.detail === 0) pick() }} aria-label={w.label} {...rest}>
     {labels !== 'text' && <WordPic w={w} live={big} />}
-    {labels !== 'pic' && <span>{w.label}</span>}
+    {labels !== 'pic' && <span>{w.label}{both && w.en && <small lang="en">{w.en}</small>}</span>}
   </button>
 }
 
@@ -86,7 +90,7 @@ export function Sheet({ title, onClose, children }) {
   }, [])
   return <div className="veil" onClick={e => e.target === e.currentTarget && onClose()}>
     <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-      <header><h2>{title}</h2><button className="btn" onClick={onClose}>Close</button></header>
+      <header><h2>{title}</h2><button className="btn" onClick={onClose}>{tr('Close')}</button></header>
       {children}
     </div>
   </div>
@@ -103,9 +107,9 @@ export function Gate({ onPass, onClose }) {
     if (n.length < String(q.answer).length) return setV(n)
     if (+n === q.answer) { openUntil = Date.now() + 3e5; onPass() } else { setBad(true); setV(''); setQ(gateQuestion()) }
   }
-  return <Sheet title="Ask a grown-up" onClose={onClose}>
-    <p className="gate-q">What is {q.a} × {q.b}? <output>{v || '…'}</output></p>
-    {bad && <p role="alert">Not quite. Here is a new one.</p>}
+  return <Sheet title={tr('Ask a grown-up')} onClose={onClose}>
+    <p className="gate-q">{tr('What is {a} × {b}?', q)} <output>{v || '…'}</output></p>
+    {bad && <p role="alert">{tr('Not quite. Here is a new one.')}</p>}
     <div className="pad">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => <button key={n} className="btn" onClick={() => press(String(n))}>{n}</button>)}</div>
   </Sheet>
 }

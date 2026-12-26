@@ -5,7 +5,7 @@ const ball = (x, y, r = 5, c = '') => `<g class="${c}"><circle cx="${x}" cy="${y
 const arrow = (d, c = '#d6336c', cls = '') => `<path class="${cls}" d="${d}" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 const hand = (x, y, flip = 1, c = '') => `<g transform="translate(${x} ${y}) scale(${flip} 1)"><g class="${c}"><path d="M0 4h7c2-3 5-4 7-3 1.2.6.6 2-.6 2.5L11 5l5 .2c1.8.2 1.8 2.6 0 2.8H9.5L7 10H0z" fill="var(--skin,#ffc83d)"/><path d="M-4 3h5v8h-5z" fill="#7b4bb3"/></g></g>`
 const kid = (x, y, c = '#7b4bb3', s = 1, cls = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}"><path d="M-6 16v-5a6 6 0 0 1 12 0v5z" fill="${c}"/><circle r="5.2" fill="var(--skin,#ffc83d)"/><circle cx="-1.9" cy="-.3" r=".8" fill="#3b2430"/><circle cx="1.9" cy="-.3" r=".8" fill="#3b2430"/><path d="M-1.8 2q1.8 1.5 3.6 0" stroke="#3b2430" stroke-width=".9" fill="none" stroke-linecap="round"/></g></g>`
-const word = t => `<rect x="4" y="8" width="24" height="16" rx="4" fill="#fff" stroke="#3b2430" stroke-width="1.5"/><text x="16" y="20.5" text-anchor="middle" font-size="12" font-weight="700" fill="#3b2430" font-family="Lexend Variable,sans-serif">${t}</text>`
+const word = (t, size = 12) => `<rect x="4" y="8" width="24" height="16" rx="4" fill="#fff" stroke="#3b2430" stroke-width="1.5"/><text x="16" y="20.5" text-anchor="middle" font-size="${size}" font-weight="700" fill="#3b2430" font-family="Lexend Variable,Noto Sans Tamil Variable,sans-serif">${t}</text>`
 
 export const ART = {
   want: kid(9, 9) + hand(13, 16, 1, 'm-reach') + ball(27, 10, 4),
@@ -48,11 +48,13 @@ export const ART = {
   they: kid(9, 10, '#12908e') + kid(23, 10, '#d6336c'),
   with: kid(10, 10, '#12908e') + kid(22, 10) + `<path class="m-pulse" d="M14 22h4" stroke="var(--skin,#ffc83d)" stroke-width="3.5" stroke-linecap="round"/>`,
   thanks: kid(16, 9, '#7b4bb3', 1, 'm-nod') + `<path d="M12 21l5-1" stroke="var(--skin,#ffc83d)" stroke-width="3.5" stroke-linecap="round"/>`,
-  'word-the': word('the'), 'word-a': word('a'),
+  'word-the': word('the'), 'word-a': word('a'), 'word-the-ta': word('அந்த', 9), 'word-a-ta': word('ஒரு', 9), 'word-abc-ta': word('அ ஆ', 10),
   family: kid(7, 9, '#12908e', .95) + kid(25, 9, '#d6336c', .95) + kid(16, 17, '#f08c00', .8, 'm-pulse'),
   friend: kid(9, 9, '#12908e') + kid(23, 9, '#f08c00') + `<path class="m-pulse" d="M13 22h6" stroke="var(--skin,#ffc83d)" stroke-width="3.5" stroke-linecap="round"/>`,
   pyjamas: `<path d="M9 3l5 2h4l5-2 5 8-4 2-2-2v7H10v-7l-2 2-4-2z" fill="#7ea6f0"/><path d="M10 19h12l1 10h-5l-2-7-2 7H9z" fill="#5b84d8"/><path d="M16 6v11" stroke="#fff" stroke-width="1"/><path d="M12 9l.6 1.3 1.4.1-1 1 .3 1.4-1.3-.7-1.3.7.3-1.4-1-1 1.4-.1zM20 9l.6 1.3 1.4.1-1 1 .3 1.4-1.3-.7-1.3.7.3-1.4-1-1 1.4-.1z" fill="#ffe36e"/>`,
   tail: `<path d="M2 29c0-10 6-14 13-13l3 13z" fill="#d18b47"/><g class="m-shake"><path d="M13 19c7 0 12-4 12-13" stroke="#d18b47" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M25 8V5.5" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`,
+  idli: `<ellipse cx="16" cy="23" rx="14" ry="5" fill="#2f9e44"/><g class="m-drop"><ellipse cx="10" cy="20" rx="7" ry="4.5" fill="#fff" stroke="#d9ccd3"/><ellipse cx="22" cy="20" rx="7" ry="4.5" fill="#fff" stroke="#d9ccd3"/><ellipse cx="16" cy="14.5" rx="7" ry="4.5" fill="#fff" stroke="#d9ccd3"/></g>`,
+  dosa: `<ellipse cx="16" cy="24" rx="14" ry="4.5" fill="#2f9e44"/><g class="m-pulse"><path d="M4 21L24 7q5 1 5 6L9 25q-5 1-5-4z" fill="#e09a3e"/><path d="M24 7q-2 4 5 6" fill="none" stroke="#a8651b" stroke-width="1.5"/><path d="M9 20l11-8M12 22l10-7" stroke="#c47a26" stroke-width="1.3" stroke-linecap="round"/></g><circle cx="25" cy="22" r="3" fill="#fff"/>`,
   bowl: `<ellipse cx="16" cy="14" rx="11" ry="3.5" fill="#3b8fd6"/><path d="M5 14c0 2 5 3.5 11 3.5S27 16 27 14l3 11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#d6336c"/><path d="M13 23a1.5 1.5 0 1 1 1-2.5h4a1.5 1.5 0 1 1 1 2.5 1.5 1.5 0 1 1-1.5.5h-3A1.5 1.5 0 1 1 13 23z" fill="#fff"/><path class="m-drop" d="M16 3q3 4 0 6-3-2 0-6z" fill="#3b8fd6"/>`,
 }
 
@@ -65,5 +67,5 @@ for (let n = 0; n <= 20; n++) {
   const per = n > 10 ? 10 : 5, gap = n > 10 ? 2.8 : 5, r = n > 10 ? 1.15 : 1.9
   let d = ''
   for (let i = 0; i < n; i++) { const inRow = Math.min(per, n - Math.floor(i / per) * per); d += `<circle cx="${(16 + (i % per - (inRow - 1) / 2) * gap).toFixed(2)}" cy="${(n > 5 ? 24.5 : 26.5) + Math.floor(i / per) * (n > 10 ? 3.4 : 4.7)}" r="${r}" fill="${i % per % 2 ? '#d6336c' : '#12908e'}"/>` }
-  ART['n-' + n] = `<text class="m-pulse" x="16" y="19.5" text-anchor="middle" font-size="22" font-weight="750" fill="currentColor" font-family="Lexend Variable,sans-serif">${n}</text>${d}`
+  ART['n-' + n] = `<text class="m-pulse" x="16" y="19.5" text-anchor="middle" font-size="22" font-weight="750" fill="currentColor" font-family="Lexend Variable,Noto Sans Tamil Variable,sans-serif">${n}</text>${d}`
 }

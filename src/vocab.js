@@ -1,4 +1,5 @@
-// Every word: id | label | symbol | kind | animation | extra sound spoken in Learn
+// Every word: id | label | symbol | kind | animation | extra sound spoken in Learn | only in this language
+// Tamil words and screens are in ta.js.
 // Symbols starting with "a:" are drawn in art.js; the rest are Fluent Emoji (MIT).
 // Kinds follow the modified Fitzgerald key used by most AAC boards.
 export const KINDS = {
@@ -93,11 +94,17 @@ mum|mum|woman|noun|wave
 dad|dad|man|noun|wave
 brother|brother|boy|noun|jump
 sister|sister|girl|noun|jump
+ybrother|younger brother|child|noun|jump||ta
+ysister|younger sister|girl|noun|wobble||ta
 baby|baby|baby|noun|wobble|goo goo
 grandma|grandma|old-woman|noun|wave
 grandpa|grandpa|old-man|noun|wave
 aunt|aunt|woman-curly-hair|noun|wave
 uncle|uncle|man-beard|noun|wave
+periyappa|father's elder brother|man-white-hair|noun|wave||ta
+periyamma|mother's elder sister|woman-white-hair|noun|wave||ta
+chithappa|father's younger brother|man-curly-hair|noun|wave||ta
+chithi|mother's younger sister|woman-red-hair|noun|wave||ta
 cousin|cousin|child|noun|jump
 friend|friend|a:friend|noun|art
 best-friend|best friend|heart-with-ribbon|noun|beat
@@ -222,6 +229,8 @@ grapes|grapes|grapes|noun|wobble
 strawberry|strawberry|strawberry|noun|munch
 watermelon|watermelon|watermelon|noun|munch
 mango|mango|mango|noun|munch
+idli|idli|a:idli|noun|art||ta
+dosa|dosa|a:dosa|noun|art||ta
 bread|bread|bread|noun|munch
 rice|rice|cooked-rice|noun|munch
 noodles|noodles|spaghetti|noun|wobble
@@ -468,8 +477,8 @@ q-aac|I use this app to talk|speech-balloon|soc
 // "=dog" shows a word that already lives in another folder.
 const parse = (t, folder) => t.trim().split('\n').map(l => {
   if (l[0] === '=') return { ref: l.slice(1) }
-  const [id, label, icon, kind, anim = 'pop', snd] = l.split('|')
-  return { id, label, icon, kind, anim, snd, folder }
+  const [id, label, icon, kind, anim = 'pop', snd, only] = l.split('|')
+  return { id, label, icon, kind, anim, snd, folder, only }
 })
 
 export const FOLDERS = [

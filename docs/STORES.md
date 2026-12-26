@@ -86,3 +86,22 @@ FOR FAMILIES, THERAPISTS AND TEACHERS. Add your own photos and voice. Tally goal
 PRIVATE. No adverts, accounts or tracking. Works without internet. Everything stays on your device.
 
 Mynah supports communication and does not replace advice from a speech and language therapist.
+
+## Tamil listing (add Tamil as a second store language)
+
+**Name:** மைனா: பேசும் படங்கள்
+
+**Short description:** படங்களைத் தொட்டுப் பேசுங்கள், சொற்களைக் கற்றுக்கொள்ளுங்கள். இணையம் தேவையில்லை.
+
+**Full description:**
+
+பேசாத அல்லது குறைவாகப் பேசும் குழந்தைகள், தங்கள் விருப்பத்தையும் உணர்வையும் சொல்ல மைனா உதவுகிறது.
+
+பேசு: படங்களைத் தொட்டு வாக்கியம் அமைத்தால், மைனா அதைச் சொல்லும்.
+படி: அசையும் படங்கள், கண்டுபிடி, பொருத்து, வாக்கியம் அமை, பேச்சு ஒலிகள்.
+திட்டம்: முதலில், பிறகு பலகை, நாள் அட்டவணை, நேரக் கடிகை.
+பெரியோர்: உங்கள் படங்களும் குரலும், இலக்குகள், முன்னேற்றம்.
+
+விளம்பரம் இல்லை. கணக்கு இல்லை. எல்லாம் உங்கள் சாதனத்திலேயே இருக்கும்.
+
+Ask a Tamil-speaking speech therapist to check the Tamil words before release. Tamil speech needs a Tamil voice on the device: on Android install it in the text-to-speech settings; on iPhone and iPad add it under Accessibility, Spoken Content, Voices.
