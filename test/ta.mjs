@@ -13,7 +13,7 @@ for (const name of process.argv[2] ? [process.argv[2]] : Object.keys(sizes)) {
   const tap = s => p.locator(s).first().click()
   const look = async (n, shot) => {
     for (const x of await p.evaluate(() => {
-      const r = [], ok = /Accessibility|Mynah|Fluent|Emoji|Microsoft|MIT|Lexend|Noto|Sans|Tamil|SIL|Open|Font|Licence|Corporation|licence|iPhone|iPad|Guided|Access|Android|App|pinning|CSV|JPEG|PNG|English|Settings|Accessibility|Voices|Enhanced|Premium|Text-to-speech|Spoken|Content/g
+      const r = [], ok = /Accessibility|Share|Home Screen|Mynah|Fluent|Emoji|Microsoft|MIT|Lexend|Noto|Sans|Tamil|SIL|Open|Font|Licence|Corporation|licence|iPhone|iPad|Guided|Access|Android|App|pinning|CSV|JPEG|PNG|English|Settings|Accessibility|Voices|Enhanced|Premium|Text-to-speech|Spoken|Content/g
       const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!e.closest('script,style,[lang=en],optgroup') && /[A-Za-z]{2}/.test(w.currentNode.data.replace(ok, ''))) r.push('English: ' + w.currentNode.data) }
       for (const e of document.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) { const v = e.getAttribute(a); if (v && /[A-Za-z]{2}/.test(v.replace(ok, '')) && !e.closest('.avatars')) r.push(`English ${a}: ${v}`) }
       for (const e of document.querySelectorAll('.tile')) { const s = e.querySelector('span:last-child'), t = e.getBoundingClientRect(), q = document.createRange(); q.selectNodeContents(s); const c = q.getBoundingClientRect(); if (c.width > t.width - 2 || c.bottom > t.bottom || c.top < t.top) r.push('cut off: ' + s.textContent) }

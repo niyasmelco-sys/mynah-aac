@@ -1,3 +1,4 @@
+import Install from './install.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { FOLDERS, KINDS, SOUNDS } from './vocab.js'
 import { SOUNDS_TA } from './ta.js'
@@ -32,6 +33,7 @@ function Settings() {
   useEffect(() => { loadVoices().then(setVoices); const t = setTimeout(() => loadVoices().then(setVoices), 1200); return () => clearTimeout(t) }, [])
   const ta = s.lang === 'ta', key = ta ? 'voiceTa' : 'voice', mine = sortVoices(voices, s.lang)
   return <div className="cols">
+    <Install />
     <section className="panel"><h2>{tr('Language')}</h2>
       <Seg label={tr('Words, voice and screens for this child')} value={s.lang} options={LANGS} onChange={v => set('lang', v)} />
       {ta && <Check id="both" label={tr('Show the English word too')} value={s.both} onChange={v => set('both', v)} />}

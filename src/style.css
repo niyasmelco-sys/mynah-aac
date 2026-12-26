@@ -182,3 +182,4 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;
 @media(min-width:700px){.bar{grid-template-columns:minmax(0,1fr) 80px 80px 88px 104px}.strip{grid-column:1}.bar .tool:nth-of-type(4){grid-column:4}.say{grid-column:5}.slow .pic{font-size:32px}}
 @media(max-height:460px) and (orientation:landscape){.slow .pic{font-size:22px}}
 :lang(en) .grid:not(.phrases) .tile>span:last-child{font-size:min(24px,max(13px,15cqw),calc(96cqw/var(--len)))}.slow .pic{font-size:30px}
+.welcome .install{color:#2a1620;max-width:520px;margin:12px auto 0}

@@ -34,3 +34,7 @@ npm run sync       # build and copy into the Android and iOS projects
 | `docs/STORES.md` | Step-by-step publishing guide with listing text and form answers |
 
 Fluent Emoji © Microsoft (MIT). Lexend and Noto Sans Tamil (SIL OFL 1.1).
+
+## Web link
+
+`.github/workflows/pages.yml` puts the web app online with GitHub Pages: in the repository choose Settings, Pages, Source: GitHub Actions, then run the workflow. People can install the app from that link. Fill in the contact line in `public/privacy.html` first.

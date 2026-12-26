@@ -10,6 +10,7 @@ import { load, update, updateKid, useBroken, useStore, useKid } from './store.js
 import { lang, LANGS, tr } from './lang.js'
 import { hasTamilVoice, hush, speak } from './sound.js'
 import { Mynah, Pic, relock, useGate } from './ui.jsx'
+import Install from './install.jsx'
 import Talk from './Talk.jsx'
 import Learn from './Learn.jsx'
 import Plan from './Plan.jsx'
@@ -21,7 +22,7 @@ function Welcome({ onStart }) {
   const start = level => { onStart(); update(s => { s.welcomed = true; s.kids.find(k => k.id === s.active).set.level = level }); speak(tr('Hello! Let’s talk.')) }
   return <main className="welcome"><div className="row langs">{LANGS.map(([l, n]) => <button key={l} lang={l} aria-pressed={l === lang()} onClick={() => updateKid(k => { k.set.lang = l })}>{n}</button>)}</div><Mynah /><h1>{tr('Mynah')}</h1><p>{tr('Tap pictures to talk, learn words and practise sounds. How many words to start with?')}</p>
     <div className="row">{[[1, 12, tr('Just starting')], [2, 24, tr('Finding their way')], [3, 48, tr('Ready for more')]].map(([l, a, b]) => <button key={l} className="start" onClick={() => start(l)}><b>{tr('{n} words', { n: a })}</b><span>{b}</span></button>)}</div>
-    <small>{tr('You can change this at any time in Grown-ups. Everything stays on this device.')}</small></main>
+    <small>{tr('You can change this at any time in Grown-ups. Everything stays on this device.')}</small><Install /></main>
 }
 
 function Root() {
