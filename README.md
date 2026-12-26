@@ -40,3 +40,7 @@ Fluent Emoji © Microsoft (MIT). Lexend and Noto Sans Tamil (SIL OFL 1.1).
 ## Web link
 
 GitHub Pages serves the `gh-pages` branch. To update the site, run the **Web link** workflow (Actions, Web link, Run workflow). People can install the app from that link. Before a store release, put a name and support email in the contact line of `public/privacy.html`.
+
+## Counting visits
+
+`src/count.js` can count opens and installs, without names, at the public web address only. It is off until `CODE` holds a GoatCounter site code, and never runs in the store apps. `node test/count.mjs` checks exactly what is sent.

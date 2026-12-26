@@ -1,3 +1,4 @@
+import { counting, countOn, setCount } from './count.js'
 import Install from './install.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { FOLDERS, KINDS, SOUNDS } from './vocab.js'
@@ -28,6 +29,7 @@ const Check = ({ id, label, note, value, onChange }) => <label className="field 
 const Range = ({ id, label, value, min, max, onChange, lo, hi }) => <label className="field range" htmlFor={id}><b>{label}</b><span><small>{lo}</small><input type="range" id={id} min={min} max={max} step=".05" value={value} onChange={e => onChange(+e.target.value)} /><small>{hi}</small></span></label>
 
 function Settings() {
+  const [count, showCount] = useState(countOn)
   const kid = useKid(), s = kid.set, [voices, setVoices] = useState([])
   const set = (k, v) => updateKid(x => { x.set[k] = v })
   useEffect(() => { loadVoices().then(setVoices); const t = setTimeout(() => loadVoices().then(setVoices), 1200); return () => clearTimeout(t) }, [])
@@ -65,6 +67,8 @@ function Settings() {
       <Check id="chimes" label={tr('Soft chimes')} value={s.chimes} onChange={v => set('chimes', v)} />
       <Seg label={tr('Choices in Find it and Match')} value={s.choices} options={[[2, '2'], [3, '3'], [4, '4'], [6, '6']]} onChange={v => set('choices', v)} />
     </section>
+    {counting && <section className="panel"><h2>{tr('Anonymous counting')}</h2>
+      <Check id="count" label={tr('Count this device')} note={tr('Helps us know how many people use Mynah. Counts only that the app was opened or installed, and its language. Never names, words, photos or recordings.')} value={count} onChange={v => { setCount(v); showCount(v) }} /></section>}
   </div>
 }
 

@@ -10,6 +10,7 @@ import { load, update, updateKid, useBroken, useStore, useKid } from './store.js
 import { lang, LANGS, tr } from './lang.js'
 import { hasTamilVoice, hush, speak } from './sound.js'
 import { Mynah, Pic, relock, useGate } from './ui.jsx'
+import { startCounting } from './count.js'
 import Install from './install.jsx'
 import Talk from './Talk.jsx'
 import Learn from './Learn.jsx'
@@ -28,6 +29,7 @@ function Welcome({ onStart }) {
 function Root() {
   const st = useStore(), { set } = useKid(), broken = useBroken(), [tab, setTab] = useState('talk'), [folder, setFolder] = useState('core'), [sentence, setSentence] = useState([]), learnBack = useRef(null), [gate, gateUI] = useGate()
   useEffect(() => { const r = document.documentElement; r.dataset.motion = set.motion; r.dataset.look = set.look; r.lang = set.lang }, [set.motion, set.look, set.lang])
+  useEffect(() => { if (st.welcomed) startCounting(set.lang) }, [st.welcomed]) // after the language is chosen
   // Tamil voices are missing from some devices: say so instead of staying silent.
   const [mute, setMute] = useState(false)
   useEffect(() => {
