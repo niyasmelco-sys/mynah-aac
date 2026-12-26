@@ -31,7 +31,7 @@ test('rounds always include the target once, with no lookalikes', () => {
 test('old or broken saves still open', () => {
   assert.equal(L.migrate(undefined).kids.length, 1)
   const m = L.migrate({ active: 'gone', kids: [{ id: 'a', name: 'Sam', set: { level: 3 } }] })
-  assert.equal(m.active, 'a'); assert.equal(m.kids[0].set.level, 3); assert.equal(m.kids[0].set.rate, 0.85)
+  assert.equal(m.active, 'a'); assert.equal(m.kids[0].set.level, 3); assert.equal(m.kids[0].set.rate, 0.9)
 })
 test('backups are checked before use', () => {
   assert.throws(() => L.readBackup('nope')); assert.throws(() => L.readBackup('{"app":"x"}'))
@@ -65,4 +65,12 @@ test('Tamil sentences use Tamil grammar', () => {
   assert.equal(L.arrange([{ label: 'I' }, { label: 'want' }], 'en').length, 2)
   assert.ok(L.folderWords(k, 'family').some(w => w.id === 'chithi')); k.set.lang = 'en'; assert.ok(!L.folderWords(k, 'family').some(w => w.id === 'chithi'))
   assert.notEqual(L.voiceKey(k, 'mum'), L.voiceKey({ set: { lang: 'ta' } }, 'mum'))
+})
+
+test('the most natural voice wins, and never an online one by itself', () => {
+  const v = (name, lang, localService = true) => ({ name, lang, localService, voiceURI: name })
+  const list = [v('Fred', 'en-US'), v('Zoe (Premium)', 'en-US'), v('Samantha', 'en-US'), v('Aria Online (Natural)', 'en-US', false), v('Vani', 'ta-IN'), v('x', 'ta_IN')]
+  assert.equal(L.bestVoice(list, 'en').name, 'Zoe (Premium)'); assert.equal(L.bestVoice(list, 'ta').name, 'Vani')
+  assert.equal(L.sortVoices(list, 'en').at(-1).name, 'Fred'); assert.ok(L.speaks(list[5], 'ta')); assert.ok(!L.speaks(v('Other', 'tam'), 'ta'))
+  assert.equal(L.slowRate(0.9), 0.63); assert.equal(L.slowRate(0.5), 0.5)
 })

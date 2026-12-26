@@ -174,3 +174,11 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 6px;
 .langs button{border:3px solid #4a2338;background:none;color:#4a2338;border-radius:16px;min-height:50px;padding:6px 22px;font-size:19px;font-weight:650}.langs [aria-pressed=true]{background:#4a2338;color:#fff}
 .warn.soft{background:#ffe0ea;color:#2a1620;display:flex;gap:12px;align-items:center;font-size:14px}.warn.soft span{flex:1}
 .keys.ta button{font-size:20px;padding:0}.keys.ta .sign{font-size:18px}.keys.ta .space{font-size:14px}
+
+/* sentence bar with the slow button */
+.bar{grid-template-columns:minmax(0,1fr) 58px 76px 68px}.strip{grid-column:1/4}.say{grid-column:4}.bar .tool:nth-of-type(4){grid-column:3}.slow{gap:2px}.slow .pic{font-size:24px}.slow[aria-pressed=true]{background:var(--accent);color:#2a1620}
+.chip{transition:transform .15s}.chip.now{transform:scale(1.06);box-shadow:0 0 0 4px var(--accent),0 0 0 6px #2a1620}
+@media(max-width:699px){.slow{font-size:13px}:lang(ta) .slow span{display:none}}
+@media(min-width:700px){.bar{grid-template-columns:minmax(0,1fr) 80px 80px 88px 104px}.strip{grid-column:1}.bar .tool:nth-of-type(4){grid-column:4}.say{grid-column:5}.slow .pic{font-size:32px}}
+@media(max-height:460px) and (orientation:landscape){.slow .pic{font-size:22px}}
+:lang(en) .grid:not(.phrases) .tile>span:last-child{font-size:min(24px,max(13px,15cqw),calc(96cqw/var(--len)))}.slow .pic{font-size:30px}

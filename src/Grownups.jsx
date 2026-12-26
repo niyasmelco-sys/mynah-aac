@@ -3,7 +3,7 @@ import { FOLDERS, KINDS, SOUNDS } from './vocab.js'
 import { SOUNDS_TA } from './ta.js'
 import { LANGS, tr } from './lang.js'
 import GuideTa from './GuideTa.jsx'
-import { dayKey, findWord, folders, goalScore, loc, newKid, newState, readBackup, toCSV, uid, voiceKey } from './logic.js'
+import { isOnline, sortVoices, voiceScore, dayKey, findWord, folders, goalScore, loc, newKid, newState, readBackup, toCSV, uid, voiceKey } from './logic.js'
 import { delMedia, getState, kidMedia, makeBackup, putMedia, replaceState, update, updateKid, useKid, useStore } from './store.js'
 import { canRecord, loadVoices, playMedia, record, sayWord, speak } from './sound.js'
 import { saveFile, shrinkPhoto } from './files.js'
@@ -30,19 +30,20 @@ function Settings() {
   const kid = useKid(), s = kid.set, [voices, setVoices] = useState([])
   const set = (k, v) => updateKid(x => { x.set[k] = v })
   useEffect(() => { loadVoices().then(setVoices); const t = setTimeout(() => loadVoices().then(setVoices), 1200); return () => clearTimeout(t) }, [])
-  const langs = [...new Set(voices.filter(v => s.lang !== 'ta' || /^ta\b/i.test(v.lang)).map(v => v.lang))].sort((a, b) => (b.startsWith('en') - a.startsWith('en')) || a.localeCompare(b))
-  const ta = s.lang === 'ta', key = ta ? 'voiceTa' : 'voice', mine = voices.filter(v => !ta || /^ta\b/i.test(v.lang))
+  const ta = s.lang === 'ta', key = ta ? 'voiceTa' : 'voice', mine = sortVoices(voices, s.lang)
   return <div className="cols">
     <section className="panel"><h2>{tr('Language')}</h2>
       <Seg label={tr('Words, voice and screens for this child')} value={s.lang} options={LANGS} onChange={v => set('lang', v)} />
       {ta && <Check id="both" label={tr('Show the English word too')} value={s.both} onChange={v => set('both', v)} />}
     </section>
     <section className="panel"><h2>{tr('Voice')}</h2>
-      <label className="field" htmlFor="voice"><b>{tr('Voice on this device')}</b><select id="voice" value={s[key]} onChange={e => { set(key, e.target.value); setTimeout(() => speak(tr('Hello, this is my voice')), 50) }}><option value="">{tr('Device default')}</option>{langs.map(l => <optgroup key={l} label={l}>{mine.filter(v => v.lang === l).map((v, i) => <option key={v.voiceURI + i} value={v.voiceURI}>{v.name}</option>)}</optgroup>)}</select></label>
+      <label className="field" htmlFor="voice"><b>{tr('Voice on this device')}</b><select id="voice" value={s[key]} onChange={e => { set(key, e.target.value); setTimeout(() => speak(tr('Hello, this is my voice')), 50) }}><option value="">{tr('Best voice on this device')}</option>{mine.map((v, i) => <option key={v.voiceURI + i} value={v.voiceURI}>{voiceScore(v) > 2 ? '★ ' : ''}{v.name} ({v.lang.replace('_', '-')}){isOnline(v) ? ' – ' + tr('online') : ''}</option>)}</select></label>
       {!mine.length && <p>{tr('No voices found. Add one in your device settings, under Text-to-speech or Spoken Content.')}</p>}
+      <Check id="slow" label={tr('Slow speech')} note={tr('Says one word at a time and lights up each picture. The turtle on the Talk screen does the same.')} value={s.slow} onChange={v => set('slow', v)} />
       <Range id="rate" label={tr('Speed')} lo={tr('Slow')} hi={tr('Fast')} min=".5" max="1.3" value={s.rate} onChange={v => set('rate', v)} />
       <Range id="pitch" label={tr('Pitch')} lo={tr('Deep')} hi={tr('High')} min=".6" max="1.6" value={s.pitch} onChange={v => set('pitch', v)} />
       <button className="btn" onClick={() => speak(tr('I want to play with the ball'))}>{tr('Test the voice')}</button>
+      <p>{tr('For a more natural voice: on iPhone and iPad, Settings, Accessibility, Spoken Content, Voices, then download one marked Enhanced or Premium. On Android, Settings, Text-to-speech, install voice data. Voices with ★ sound best. Online voices send the words to their provider.')}</p>
     </section>
     <section className="panel"><h2>{tr('Talk screen')}</h2>
       <Seg label={tr('Main words shown')} note={tr('Words never move when you add more, so learned reaching stays right.')} value={s.level} options={[[1, '12'], [2, '24'], [3, '48']]} onChange={v => set('level', v)} />

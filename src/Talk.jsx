@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { folderWords, folders, inflect } from './logic.js'
 import { lang, tr } from './lang.js'
-import { countWord, useKid } from './store.js'
-import { saySentence, sayWord, speak, hush } from './sound.js'
+import { countWord, updateKid, useKid } from './store.js'
+import { saySentence, sayWord, speak, hush, onWord } from './sound.js'
 import { Mynah, Pic, Tile, WordPic } from './ui.jsx'
 
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz'
@@ -25,8 +25,10 @@ function Spell({ add }) {
   </form>
 }
 
+let count = 0
 export default function Talk({ folder, setFolder, sentence, setSentence }) {
-  const kid = useKid(), s = kid.set, strip = useRef(), rail = useRef(), grid = useRef(), [undo, setUndo] = useState(null)
+  const kid = useKid(), s = kid.set, strip = useRef(), rail = useRef(), grid = useRef(), [undo, setUndo] = useState(null), [now, setNow] = useState(null)
+  useEffect(() => onWord(w => setNow(w && w.key)), [])
   useEffect(() => { strip.current.scrollLeft = 1e6 }, [sentence.length])
   useEffect(() => {
     grid.current.scrollTop = 0
@@ -35,7 +37,7 @@ export default function Talk({ folder, setFolder, sentence, setSentence }) {
     if (b) { r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; r.scrollTop = b.offsetTop - r.clientHeight / 2 + b.offsetHeight / 2 }
   }, [folder])
   const add = w => {
-    setUndo(null); setSentence(x => [...x, w]); if (!w.typed) countWord(w.id)
+    setUndo(null); setSentence(x => [...x, { ...w, key: ++count }]); if (!w.typed) countWord(w.id)
     if (s.speakTap || w.folder === 'quick') sayWord(w)
     if (s.goHome && folder !== 'core') setFolder('core')
   }
@@ -45,11 +47,12 @@ export default function Talk({ folder, setFolder, sentence, setSentence }) {
   return <main className="talk">
     <div className="bar">
       <button className="strip" ref={strip} onClick={talk} aria-label={sentence.length ? tr('Say: {x}', { x: shown.map(w => w.label).join(' ') }) : tr('Your sentence is empty')}>
-        {sentence.length ? shown.map((w, i) => <span key={i} className={'chip k-' + w.kind}>{!w.typed && <WordPic w={w} />}<b>{w.label}</b></span>) : <em>{tr('Tap a picture to talk')}</em>}
+        {sentence.length ? shown.map((w, i) => <span key={i} className={'chip k-' + w.kind + (now === w.key ? ' now' : '')}>{!w.typed && <WordPic w={w} />}<b>{w.label}</b></span>) : <em>{tr('Tap a picture to talk')}</em>}
       </button>
       {undo ? <button className="tool" onClick={() => { setSentence(undo); setUndo(null) }}><Ico d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10" />{tr('Undo')}</button>
         : <button className="tool" disabled={!sentence.length} onClick={() => setSentence(sentence.slice(0, -1))}><Ico d="M9 6h12v12H9l-6-6zM13 10l4 4M17 10l-4 4" />{tr('Back')}</button>}
       <button className="tool" disabled={!sentence.length} onClick={clear}><Ico d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />{tr('Clear')}</button>
+      <button className="tool slow" aria-pressed={s.slow} aria-label={tr('Slow speech')} onClick={() => { const on = !s.slow; updateKid(k => { k.set.slow = on }); speak(tr(on ? 'Slow' : 'Normal speed')) }}><Pic icon="turtle" /><span>{tr('Slow')}</span></button>
       <button className="say" onClick={talk} aria-label={tr('Speak the sentence')}><Mynah /><span>{tr('Speak')}</span></button>
     </div>
     <nav className="rail" ref={rail} aria-label={tr('Word folders')}>

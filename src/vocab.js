@@ -531,4 +531,4 @@ WORDS['moon-s'] = { id: 'moon-s', label: 'moon', icon: 'crescent-moon', kind: 'n
 
 export const DEFAULT_STEPS = ['wake-up', 'toilet', 'brush', 'get-dressed', 'breakfast', 'school', 'play', 'dinner', 'bath', 'bedtime']
 // Symbols used by the interface itself, so the icon builder bundles them.
-export const UI_ICONS = ['speech-balloon', 'puzzle-piece', 'spiral-calendar', 'locked', 'magnifying-glass-tilted-left', 'mouth', 'studio-microphone', 'link', 'framed-picture', 'open-book', 'gear', 'house', 'star', 'lion', 'cat-face', 'panda', 'koala', 'fox', 'rabbit-face', 'butterfly', 't-rex', 'unicorn', 'rocket', 'hourglass-not-done', 'camera']
+export const UI_ICONS = ['speech-balloon', 'puzzle-piece', 'spiral-calendar', 'locked', 'magnifying-glass-tilted-left', 'mouth', 'studio-microphone', 'link', 'framed-picture', 'open-book', 'gear', 'house', 'star', 'lion', 'cat-face', 'panda', 'koala', 'fox', 'rabbit-face', 'butterfly', 't-rex', 'unicorn', 'rocket', 'hourglass-not-done', 'camera', 'turtle']

@@ -11,7 +11,7 @@ export const newKid = (name = '') => ({
   id: uid(), name, avatar: 'lion',
   custom: [], hidden: [], voices: {},
   set: {
-    level: 2, cols: 0, tone: '', lang: 'en', both: false, voiceTa: '', voice: '', rate: 0.85, pitch: 1.1, speakTap: true, goHome: false, clearAfter: false,
+    level: 2, cols: 0, tone: '', lang: 'en', both: false, voiceTa: '', voice: '', rate: 0.9, pitch: 1, slow: false, speakTap: true, goHome: false, clearAfter: false,
     hold: 0, repeat: 300, motion: 'full', chimes: true, choices: 2, look: 'light', labels: 'both',
   },
   stats: { words: {}, days: {}, acts: {} },
@@ -54,6 +54,20 @@ export function folderWords(kid, folderId) {
   const slots = list.filter(w => !w.only || w.only === kid.set.lang).map(w => (kid.hidden.includes(w.id) ? null : loc(w, kid.set.lang)))
   return [...slots, ...kid.custom.filter(w => w.folder === folderId)]
 }
+
+// Voices differ hugely in quality. Natural ones first, joke and robot voices last.
+export const speaks = (v, lang) => new RegExp(`^${lang}([-_]|$)`, 'i').test(v.lang)
+export const isOnline = v => v.localService === false || /network|online/i.test(v.name + v.voiceURI)
+export function voiceScore(v) {
+  const n = v.name + ' ' + v.voiceURI
+  if (/espeak|eloquence|\b(albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i.test(n)) return -5
+  return /premium/i.test(n) ? 4 : /natural|neural|enhanced/i.test(n) ? 3 : /siri|google|samantha|karen|daniel|moira|tessa|rishi|vani/i.test(n) ? 2 : /compact/i.test(n) ? 0 : 1
+}
+export const sortVoices = (list, lang) => list.filter(v => speaks(v, lang)).sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name))
+// The automatic choice never uses an online voice, because that would send the child's words away.
+export const bestVoice = (list, lang) => sortVoices(list.filter(v => !isOnline(v)), lang)[0]
+// Slower, but not so slow that voice engines smear the sounds.
+export const slowRate = rate => Math.max(0.5, Math.round(rate * 70) / 100)
 
 export const shuffle = (a, rnd = Math.random) => {
   const r = [...a]

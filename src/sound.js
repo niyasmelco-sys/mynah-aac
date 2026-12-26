@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { getKid, getMedia } from './store.js'
-import { arrange, voiceKey } from './logic.js'
+import { arrange, bestVoice, slowRate, speaks, voiceKey, voiceScore } from './logic.js'
 
 const native = Capacitor.isNativePlatform()
 const synth = !native && typeof speechSynthesis !== 'undefined' ? speechSynthesis : null
@@ -19,16 +19,17 @@ else if (native) loadVoices()
 export function hush() {
   run++; player?.pause(); player = null
   if (native) TextToSpeech.stop().catch(() => {}); else synth?.cancel()
-  tell(false)
+  tell(false); mark(null)
 }
 
 const LOCALE = { en: 'en-US', ta: 'ta-IN' }
-const isTamil = v => /^ta\b/i.test(v.lang)
+const isTamil = v => speaks(v, 'ta')
 function pickVoice() {
-  const s = getKid().set
-  if (s.lang !== 'ta') return voices.findIndex(v => v.voiceURI === s.voice)
-  const i = voices.findIndex(v => v.voiceURI === s.voiceTa)
-  return i >= 0 ? i : voices.findIndex(isTamil)
+  const s = getKid().set, own = voices.findIndex(v => v.voiceURI === (s.lang === 'ta' ? s.voiceTa : s.voice))
+  if (own >= 0) return own
+  const best = bestVoice(voices, s.lang)
+  // when nothing stands out, the device's own default is the better guess
+  return best && (s.lang === 'ta' || voiceScore(best) > 1) ? voices.indexOf(best) : s.lang === 'ta' ? voices.findIndex(isTamil) : -1
 }
 export async function hasTamilVoice() {
   if (native) try { if ((await TextToSpeech.isLanguageSupported({ lang: 'ta-IN' })).supported) return true } catch { /* ask the list instead */ }
@@ -37,12 +38,12 @@ export async function hasTamilVoice() {
 
 // Every public call below first hushes whatever is playing and takes a ticket;
 // a job stops as soon as its ticket is no longer the newest.
-const job = async work => { hush(); const me = run; tell(true); await work(() => me === run); if (me === run) tell(false) }
+const job = async work => { hush(); const me = run; tell(true); await work(() => me === run); if (me === run) { tell(false); mark(null) } }
 
 // Android's WebView has no speechSynthesis, so the installed apps speak
 // through the phone's own voice engine.
 async function tts(text, slow, live) {
-  const { lang, rate, pitch } = getKid().set, r = slow ? Math.max(0.4, rate * 0.6) : rate
+  const { lang, rate, pitch, slow: always } = getKid().set, r = slow || always ? slowRate(rate) : rate
   try {
     if (native) {
       if (!voices.length) await loadVoices()
@@ -74,12 +75,27 @@ export async function playMedia(id) { const src = await getMedia(id); if (src) a
 
 // A word uses a familiar recorded voice when a grown-up has made one.
 const recording = w => getKid().voices[voiceKey(getKid(), w.id)] || w.aud
+const wait = ms => new Promise(r => setTimeout(r, ms))
+let marks = new Set()
+const mark = w => marks.forEach(f => f(w))
+export const onWord = f => (marks.add(f), () => marks.delete(f))
+// In slow mode a sentence is said one word at a time with a pause between,
+// and each picture lights up as it is spoken.
 export const saySentence = (words, { slow = false } = {}) => job(async live => {
   words = arrange(words, getKid().set.lang)
+  const steps = (slow || getKid().set.slow) && words.length > 1
   let group = []
   const talk = async () => { if (group.length && live()) { const t = group.join(' '); group = []; await tts(t, slow, live) } }
-  for (const w of words) {
+  for (const [i, w] of words.entries()) {
+    if (!live()) return
     const id = recording(w), src = id && await getMedia(id)
+    if (steps) {
+      if (i) await wait(350)
+      if (!live()) return
+      mark(w)
+      if (src) await clip(src); else await tts(w.say || w.label, true, live)
+      continue
+    }
     if (!src) { group.push(w.say || w.label); continue }
     await talk()
     if (live()) await clip(src)

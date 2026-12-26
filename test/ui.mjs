@@ -25,6 +25,9 @@ for (const [name, [width, height]] of Object.entries(sizes)) {
   // Talk
   await tap('[data-word=i]'); await tap('[data-word=want]'); await tap('[data-folder=food]'); await tap('[data-word=apple]')
   await tap('.say'); await p.waitForTimeout(150); assert.equal((await p.evaluate(() => said)).at(-1), 'I want apple')
+  // Slow mode says one word at a time and lights up each picture
+  await tap('.slow'); await p.waitForTimeout(150); await p.evaluate(() => { said.length = 0 }); await tap('.say'); await p.waitForSelector('.chip.now'); await shot('slow'); await p.waitForTimeout(1300)
+  assert.deepEqual(await p.evaluate(() => said), ['I', 'want', 'apple']); assert.equal(await p.locator('.chip.now').count(), 0); await tap('.slow')
   await tap('[data-folder=core]'); await p.waitForTimeout(100); await fits('talk'); await shot('1-talk')
   await tap('[data-folder=quick]'); await shot('2-quick'); await tap('[data-folder=abc]'); await p.locator('.keys button').nth(2).click(); await p.fill('#spell', 'cat'); await p.keyboard.press('Enter'); assert.equal(await p.locator('.chip').count(), 4); await fits('spell'); await shot('3-spell')
   await p.locator('.tool').nth(1).click(); assert.equal(await p.locator('.chip').count(), 0); await p.getByText('Undo').click(); assert.equal(await p.locator('.chip').count(), 4)
