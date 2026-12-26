@@ -1,5 +1,7 @@
 # Mynah
 
+**Open or install the free app: https://niyasmelco-sys.github.io/mynah-aac/**
+
 A picture talker (AAC) and word-learning app for children who speak little or not at all, and for the families, speech therapists and special educators beside them. One codebase runs on the web, Android phones and tablets, iPhone and iPad.
 
 - **Talk**: 48 main words that never move, 25 folders, 418 words and phrases (colours, numbers to 20, family, animals, pets, daily routine and more), spelling, a sentence strip and a spoken voice
@@ -37,4 +39,4 @@ Fluent Emoji © Microsoft (MIT). Lexend and Noto Sans Tamil (SIL OFL 1.1).
 
 ## Web link
 
-`.github/workflows/pages.yml` puts the web app online with GitHub Pages: in the repository choose Settings, Pages, Source: GitHub Actions, then run the workflow. People can install the app from that link. Fill in the contact line in `public/privacy.html` first.
+`.github/workflows/pages.yml` puts the web app online with GitHub Pages: in the repository choose Settings, Pages, Source: GitHub Actions, then run the workflow. People can install the app from that link. Before a store release, put a name and support email in the contact line of `public/privacy.html`.
