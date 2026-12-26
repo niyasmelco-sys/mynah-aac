@@ -1,0 +1,7 @@
+{
+  "appId": "com.mynahaac.app",
+  "appName": "Mynah",
+  "webDir": "dist",
+  "backgroundColor": "#4a2338",
+  "plugins": { "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#ffd452", "showSpinner": false } }
+}
