@@ -39,4 +39,4 @@ Fluent Emoji © Microsoft (MIT). Lexend and Noto Sans Tamil (SIL OFL 1.1).
 
 ## Web link
 
-`.github/workflows/pages.yml` puts the web app online with GitHub Pages: in the repository choose Settings, Pages, Source: GitHub Actions, then run the workflow. People can install the app from that link. Before a store release, put a name and support email in the contact line of `public/privacy.html`.
+GitHub Pages serves the `gh-pages` branch. To update the site, run the **Web link** workflow (Actions, Web link, Run workflow). People can install the app from that link. Before a store release, put a name and support email in the contact line of `public/privacy.html`.
